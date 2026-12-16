@@ -1,0 +1,13 @@
+{
+  "rows_raw": 284807,
+  "missing_values": 0,
+  "duplicate_rows": 1081,
+  "fraud_rows": 492,
+  "fraud_rate_pct": 0.1727,
+  "zero_amount_rows": 1825,
+  "max_amount": 25691.16,
+  "time_span_hours": 48.0,
+  "duplicates_removed": 1081,
+  "rows_clean": 283726,
+  "fraud_rows_clean": 473
+}
