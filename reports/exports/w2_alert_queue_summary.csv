@@ -1,0 +1,4 @@
+priority,alert_count,actual_frauds,fraud_loss_captured,false_positives,precision_pct
+P1 - Review now,284,275,22953.13,9,96.83
+P2 - Review today,136,112,19999.49,24,82.35
+P3 - Queue,8,4,1030.74,4,50.0

@@ -1,0 +1,25 @@
+risk_segment,hour_index,hour_of_day,txn_count,baseline_avg,spike_ratio,pct_change,same_hour_prev_day,fraud_count,risk_tier,spike_type
+BRS-01,24,0,1121,71.7,15.64,1464.2,87.0,0,Low,Spike vs baseline AND vs same hour yesterday
+BRS-06,25,1,720,80.0,9.0,800.5,355.0,0,Medium,Spike vs baseline only
+BRS-01,33,9,1473,188.2,7.82,682.5,95.0,1,Low,Spike vs baseline AND vs same hour yesterday
+BRS-06,27,3,787,110.1,7.15,614.6,375.0,0,Medium,Spike vs baseline only
+BRS-01,32,8,1045,146.8,7.12,611.9,50.0,1,Low,Spike vs baseline AND vs same hour yesterday
+BRS-01,31,7,810,114.8,7.05,605.4,43.0,0,Low,Spike vs baseline AND vs same hour yesterday
+BRS-13,31,7,660,97.0,6.81,580.7,59.0,0,High,Spike vs baseline AND vs same hour yesterday
+BRS-01,34,10,1588,245.7,6.46,546.4,108.0,2,Low,Spike vs baseline AND vs same hour yesterday
+BRS-13,33,9,927,143.8,6.44,544.5,98.0,0,High,Spike vs baseline AND vs same hour yesterday
+BRS-06,26,2,599,95.2,6.29,529.4,240.0,0,Medium,Spike vs baseline only
+BRS-02,33,9,919,147.3,6.24,523.9,145.0,0,Low,Spike vs baseline AND vs same hour yesterday
+BRS-06,30,6,877,143.7,6.1,510.4,396.0,1,Medium,Spike vs baseline only
+BRS-02,34,10,1028,179.5,5.73,472.6,150.0,0,Low,Spike vs baseline AND vs same hour yesterday
+BRS-18,30,6,997,184.8,5.4,439.5,1137.0,0,Low,Spike vs baseline only
+BRS-13,34,10,949,178.4,5.32,432.0,111.0,1,High,Spike vs baseline AND vs same hour yesterday
+BRS-13,24,0,426,81.0,5.26,425.7,46.0,0,High,Spike vs baseline AND vs same hour yesterday
+BRS-02,31,7,549,105.5,5.2,420.2,30.0,0,Low,Spike vs baseline AND vs same hour yesterday
+BRS-01,35,11,1566,307.3,5.1,409.5,105.0,2,Low,Spike vs baseline AND vs same hour yesterday
+BRS-13,32,8,617,122.0,5.06,405.7,93.0,1,High,Spike vs baseline AND vs same hour yesterday
+BRS-02,35,11,980,216.1,4.53,353.4,154.0,0,Low,Spike vs baseline AND vs same hour yesterday
+BRS-13,35,11,964,213.3,4.52,352.0,119.0,4,High,Spike vs baseline AND vs same hour yesterday
+BRS-01,36,12,1611,368.2,4.38,337.5,95.0,1,Low,Spike vs baseline AND vs same hour yesterday
+BRS-02,32,8,542,127.2,4.26,326.2,59.0,0,Low,Spike vs baseline AND vs same hour yesterday
+BRS-06,28,4,516,127.3,4.05,305.4,184.0,2,Medium,Spike vs baseline only
