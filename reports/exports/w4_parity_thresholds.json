@@ -1,0 +1,67 @@
+{
+  "reconciliation_baseline": {
+    "total_transactions": 283726,
+    "actual_fraud_count": 473,
+    "total_fraud_loss": 58591.39,
+    "review_cost_per_alert": 5.0
+  },
+  "thresholds": [
+    {
+      "risk_score_threshold": 30,
+      "prob_threshold": 0.3,
+      "flagged_transactions": 445,
+      "flagged_change_vs_050": 17,
+      "tp": 394,
+      "fp": 51,
+      "fn": 79,
+      "tn": 283202,
+      "precision": 0.885393,
+      "recall": 0.832981,
+      "fpr": 0.00018005,
+      "f1_score": 0.858388,
+      "prevented_fraud_loss": 43995.21,
+      "missed_fraud_loss": 14596.18,
+      "loss_capture_rate": 0.750882,
+      "alerts_per_1k_txns": 1.5684,
+      "net_benefit_at_5": 43740.21
+    },
+    {
+      "risk_score_threshold": 50,
+      "prob_threshold": 0.5,
+      "flagged_transactions": 428,
+      "flagged_change_vs_050": 0,
+      "tp": 391,
+      "fp": 37,
+      "fn": 82,
+      "tn": 283216,
+      "precision": 0.913551,
+      "recall": 0.826638,
+      "fpr": 0.00013063,
+      "f1_score": 0.867924,
+      "prevented_fraud_loss": 43983.36,
+      "missed_fraud_loss": 14608.03,
+      "loss_capture_rate": 0.75068,
+      "alerts_per_1k_txns": 1.5085,
+      "net_benefit_at_5": 43798.36
+    },
+    {
+      "risk_score_threshold": 70,
+      "prob_threshold": 0.7,
+      "flagged_transactions": 415,
+      "flagged_change_vs_050": -13,
+      "tp": 385,
+      "fp": 30,
+      "fn": 88,
+      "tn": 283223,
+      "precision": 0.927711,
+      "recall": 0.813953,
+      "fpr": 0.00010591,
+      "f1_score": 0.867117,
+      "prevented_fraud_loss": 42701.3,
+      "missed_fraud_loss": 15890.09,
+      "loss_capture_rate": 0.728798,
+      "alerts_per_1k_txns": 1.4627,
+      "net_benefit_at_5": 42551.3
+    }
+  ]
+}

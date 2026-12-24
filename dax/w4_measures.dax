@@ -1,0 +1,176 @@
+// =============================================================================
+// w4_measures.dax | Week 4 Power BI DAX Measures (_Measures Table)
+// =============================================================================
+// Design rules:
+//   * Measures ONLY — do NOT create calculated columns for threshold flags.
+//   * Parameter table/column: 'Fraud Threshold'[Fraud Threshold Value]
+//   * Explicit 0.00–1.00 (fraud_probability) vs 0–100 (risk_score) scaling check:
+//       If parameter > 1, treat as 0–100 risk_score and divide by 100 for prob.
+//       If parameter <= 1, treat as 0.00–1.00 probability and multiply by 100 for risk_score.
+//   * Golden Reconciliation Baseline:
+//       Total Transactions : 283,726
+//       Actual Fraud Count : 473 (0.1667%)
+//       Total Fraud Loss   : 58,591.39
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// 1. Parameter & Scaling Helpers
+// -----------------------------------------------------------------------------
+Raw Threshold Input =
+SELECTEDVALUE ( 'Fraud Threshold'[Fraud Threshold Value], 0.50 )
+
+Threshold Probability =
+VAR raw = SELECTEDVALUE ( 'Fraud Threshold'[Fraud Threshold Value], 0.50 )
+RETURN
+    IF ( raw > 1, DIVIDE ( raw, 100.0 ), raw )
+
+Threshold Risk Score =
+VAR raw = SELECTEDVALUE ( 'Fraud Threshold'[Fraud Threshold Value], 0.50 )
+RETURN
+    IF ( raw <= 1, raw * 100.0, raw )
+
+Review Cost per Alert =
+SELECTEDVALUE ( 'Review Cost per Alert'[Review Cost per Alert], 5 )
+
+// -----------------------------------------------------------------------------
+// 2. Base Portfolio Measures (independent of threshold slider)
+// -----------------------------------------------------------------------------
+Total Transactions =
+COUNTROWS ( fraud_txn )
+
+Actual Fraud Count =
+CALCULATE ( COUNTROWS ( fraud_txn ), fraud_txn[is_fraud] = 1 ) + 0
+
+Total Fraud Loss =
+CALCULATE ( SUM ( fraud_txn[amount] ), fraud_txn[is_fraud] = 1 ) + 0
+
+Fraud Rate % =
+DIVIDE ( [Actual Fraud Count], [Total Transactions] )
+
+Fraud Loss Share of Volume % =
+DIVIDE ( [Total Fraud Loss], SUM ( fraud_txn[amount] ) )
+
+// -----------------------------------------------------------------------------
+// 3. Threshold-Driven Confusion Matrix Measures (0.00–1.00 probability grain)
+// -----------------------------------------------------------------------------
+Flagged Transactions =
+VAR t = [Threshold Probability]
+RETURN
+    CALCULATE (
+        COUNTROWS ( fraud_txn ),
+        fraud_txn[fraud_probability] >= t
+    ) + 0
+
+True Positives =
+VAR t = [Threshold Probability]
+RETURN
+    CALCULATE (
+        COUNTROWS ( fraud_txn ),
+        fraud_txn[is_fraud] = 1,
+        fraud_txn[fraud_probability] >= t
+    ) + 0
+
+False Positives =
+VAR t = [Threshold Probability]
+RETURN
+    CALCULATE (
+        COUNTROWS ( fraud_txn ),
+        fraud_txn[is_fraud] = 0,
+        fraud_txn[fraud_probability] >= t
+    ) + 0
+
+False Negatives =
+VAR t = [Threshold Probability]
+RETURN
+    CALCULATE (
+        COUNTROWS ( fraud_txn ),
+        fraud_txn[is_fraud] = 1,
+        fraud_txn[fraud_probability] < t
+    ) + 0
+
+True Negatives =
+VAR t = [Threshold Probability]
+RETURN
+    CALCULATE (
+        COUNTROWS ( fraud_txn ),
+        fraud_txn[is_fraud] = 0,
+        fraud_txn[fraud_probability] < t
+    ) + 0
+
+// -----------------------------------------------------------------------------
+// 4. Performance, Loss & Delta KPI Measures
+// -----------------------------------------------------------------------------
+Precision =
+DIVIDE ( [True Positives], [Flagged Transactions] )
+
+Recall =
+DIVIDE ( [True Positives], [True Positives] + [False Negatives] )
+
+False Positive Rate =
+DIVIDE ( [False Positives], [False Positives] + [True Negatives] )
+
+F1 Score =
+DIVIDE ( 2 * [Precision] * [Recall], [Precision] + [Recall] )
+
+Prevented Fraud Loss =
+VAR t = [Threshold Probability]
+RETURN
+    CALCULATE (
+        SUM ( fraud_txn[amount] ),
+        fraud_txn[is_fraud] = 1,
+        fraud_txn[fraud_probability] >= t
+    ) + 0
+
+Missed Fraud Loss =
+[Total Fraud Loss] - [Prevented Fraud Loss]
+
+Loss Capture Rate =
+DIVIDE ( [Prevented Fraud Loss], [Total Fraud Loss] )
+
+Alerts per 1,000 Transactions =
+DIVIDE ( [Flagged Transactions], [Total Transactions] ) * 1000
+
+Net Benefit =
+[Prevented Fraud Loss] - ( [False Positives] * [Review Cost per Alert] )
+
+Flagged @ 0.50 =
+CALCULATE (
+    COUNTROWS ( fraud_txn ),
+    fraud_txn[fraud_probability] >= 0.50
+) + 0
+
+Flagged Change vs 0.50 =
+[Flagged Transactions] - [Flagged @ 0.50]
+
+// -----------------------------------------------------------------------------
+// 5. Visual-Level Filter & Scaling Diagnostic Measures
+// -----------------------------------------------------------------------------
+Is Flagged =
+IF ( MAX ( fraud_txn[fraud_probability] ) >= [Threshold Probability], 1, 0 )
+
+Is Flagged (Risk Score Check) =
+IF ( MAX ( fraud_txn[risk_score] ) >= [Threshold Risk Score], 1, 0 )
+
+// =============================================================================
+// Parity-Validation Checklist (vs reports/exports/w4_parity_thresholds.csv)
+// =============================================================================
+// Set 'Fraud Threshold' slider to each value below and confirm exact KPI match:
+//
+//   Threshold 0.30 (risk_score >= 30):
+//     [ ] Flagged = 445 (+17 vs 0.50) | TP = 394 | FP = 51 | FN = 79 | TN = 283,202
+//     [ ] Precision = 88.54% (0.885393) | Recall = 83.30% (0.832981) | FPR = 0.0180% (0.00018005)
+//     [ ] F1 = 0.8584 | Prevented = 43,995.21 | Missed = 14,596.18 | Net Benefit ($5) = 43,740.21
+//
+//   Threshold 0.50 (risk_score >= 50):
+//     [ ] Flagged = 428 (0 vs 0.50) | TP = 391 | FP = 37 | FN = 82 | TN = 283,216
+//     [ ] Precision = 91.36% (0.913551) | Recall = 82.66% (0.826638) | FPR = 0.0131% (0.00013063)
+//     [ ] F1 = 0.8679 | Prevented = 43,983.36 | Missed = 14,608.03 | Net Benefit ($5) = 43,798.36
+//
+//   Threshold 0.70 (risk_score >= 70):
+//     [ ] Flagged = 415 (-13 vs 0.50) | TP = 385 | FP = 30 | FN = 88 | TN = 283,223
+//     [ ] Precision = 92.77% (0.927711) | Recall = 81.40% (0.813953) | FPR = 0.0106% (0.00010591)
+//     [ ] F1 = 0.8671 | Prevented = 42,701.30 | Missed = 15,890.09 | Net Benefit ($5) = 42,551.30
+//
+//   Baseline Reconciliation (independent of slider):
+//     [ ] Total Transactions = 283,726 | Actual Fraud Count = 473 | Total Fraud Loss = 58,591.39
+// =============================================================================
